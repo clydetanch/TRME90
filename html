@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered BMR & TDEE Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .meal-image {
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-md mx-auto">
+        <div class="bg-white shadow-2xl rounded-xl p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">AI-Powered BMR &amp; TDEE Planner</h1>
+                <p class="text-gray-500 mt-2">Estimate your daily calorie needs & plan your diet</p>
+            </div>
+            
+            <form id="bmrForm">
+                <!-- Age Input -->
+                <div class="mb-4">
+                    <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                    <input type="number" id="age" name="age" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., 25" required>
+                </div>
+
+                <!-- Gender Selection -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label for="male" class="flex items-center justify-center p-3 w-full border border-gray-300 rounded-lg cursor-pointer has-[:checked]:bg-blue-50 has-[:checked]:border-blue-500 has-[:checked]:ring-1 has-[:checked]:ring-blue-500">
+                            <input type="radio" id="male" name="gender" value="male" class="sr-only" required>
+                            <span class="text-sm font-medium text-gray-800">Male</span>
+                        </label>
+                        <label for="female" class="flex items-center justify-center p-3 w-full border border-gray-300 rounded-lg cursor-pointer has-[:checked]:bg-pink-50 has-[:checked]:border-pink-500 has-[:checked]:ring-1 has-[:checked]:ring-pink-500">
+                             <input type="radio" id="female" name="gender" value="female" class="sr-only">
+                            <span class="text-sm font-medium text-gray-800">Female</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Height Input -->
+                <div class="mb-4">
+                    <label for="height" class="block text-sm font-medium text-gray-700 mb-1">Height (cm)</label>
+                    <input type="number" id="height" name="height" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., 175" required>
+                </div>
+
+                <!-- Weight Input -->
+                <div class="mb-4">
+                    <label for="weight" class="block text-sm font-medium text-gray-700 mb-1">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., 70" required>
+                </div>
+
+                <!-- Activity Level -->
+                <div class="mb-6">
+                    <label for="activity" class="block text-sm font-medium text-gray-700 mb-1">Activity Level</label>
+                    <select id="activity" name="activity" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white" required>
+                        <option value="1.2">Sedentary (little or no exercise)</option>
+                        <option value="1.375">Lightly active (light exercise 1-3 days/week)</option>
+                        <option value="1.55" selected>Moderately active (moderate exercise 3-5 days/week)</option>
+                        <option value="1.725">Very active (hard exercise 6-7 days/week)</option>
+                        <option value="1.9">Extra active (very hard exercise & physical job)</option>
+                    </select>
+                </div>
+                
+                <!-- Weight Loss Goal Section -->
+                <div class="mt-6 pt-6 border-t">
+                    <label class="block text-sm font-medium text-gray-700 mb-3 text-center">
+                        <span class="font-semibold">Optional:</span> Set a Weight Loss Goal
+                    </label>
+                    <div class="flex items-center space-x-2 text-center">
+                        <span class="text-sm text-gray-600 shrink-0">To lose</span>
+                        <input type="number" id="lossKg" name="lossKg" class="w-full text-center px-2 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" placeholder="e.g., 5">
+                        <span class="text-sm text-gray-600 shrink-0">kg in</span>
+                        <input type="number" id="lossDays" name="lossDays" class="w-full text-center px-2 py-2 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500" value="90">
+                        <span class="text-sm text-gray-600 shrink-0">days</span>
+                    </div>
+                </div>
+
+                 <!-- Dietary Preferences -->
+                <div class="mt-4">
+                    <label for="preferences" class="block text-sm font-medium text-gray-700 mb-1">Dietary Preferences (Optional)</label>
+                    <input type="text" id="preferences" name="preferences" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-purple-500 focus:border-purple-500" placeholder="e.g., vegetarian, gluten-free, no nuts">
+                </div>
+
+
+                <!-- Calculate Button -->
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300 mt-8">
+                    Calculate & Plan
+                </button>
+            </form>
+
+            <!-- Result Display -->
+            <div id="result" class="mt-8 text-center hidden space-y-4">
+                <div id="bmrResult" class="bg-gray-50 p-4 rounded-lg hidden">
+                    <p class="text-gray-600">Your Basal Metabolic Rate is:</p>
+                    <p class="text-4xl font-extrabold text-blue-600 my-2"><span id="bmrValue"></span></p>
+                    <p class="text-xs text-gray-500 max-w-xs mx-auto">This is the baseline calories your body needs to function at rest.</p>
+                </div>
+                
+                <div id="tdeeResult" class="bg-yellow-50 p-4 rounded-lg hidden">
+                    <p class="text-gray-600">Your TDEE (Total Daily Energy Expenditure) is:</p>
+                    <p class="text-4xl font-extrabold text-yellow-700 my-2"><span id="tdeeValue"></span></p>
+                    <p class="text-xs text-gray-500 max-w-xs mx-auto">Estimated calories you burn per day, including activity.</p>
+                </div>
+                
+                <div id="weightLossResult" class="bg-green-50 p-4 rounded-lg hidden">
+                    <p class="text-base text-gray-600">To lose <strong id="kgValue" class="text-gray-800"></strong>kg in <strong id="daysValue" class="text-gray-800"></strong> days, your target daily calorie intake is:</p>
+                    <p class="text-4xl font-extrabold text-green-600 my-2"><span id="targetCaloriesValue"></span></p>
+                    <p class="text-sm text-gray-500">Based on a daily deficit of <strong id="deficitValue" class="text-gray-800"></strong> calories from your TDEE.</p>
+                </div>
+                
+                <!-- Gemini Meal Plan Section -->
+                <div id="geminiSection" class="hidden pt-4 border-t">
+                     <button id="generatePlanBtn" type="button" class="w-full bg-purple-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition duration-300 disabled:bg-purple-300">
+                        ✨ Generate Meal Plan Idea
+                    </button>
+                    <div id="mealPlanResult" class="mt-4 text-left hidden p-4 bg-purple-50 rounded-lg border border-purple-200">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2 text-center">Your Sample Meal Plan</h3>
+                        <div id="mealPlanContent" class="text-sm text-gray-700 space-y-6"></div>
+                        <div id="mealPlanLoading" class="text-center hidden">
+                            <div class="flex justify-center items-center space-x-2">
+                                <svg class="animate-spin h-5 w-5 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <p id="loadingText" class="text-purple-700">Generating your personalized meal plan...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorMessage" class="text-red-500 font-medium"></div>
+            </div>
+        </div>
+        
+        <p class="text-center text-xs text-gray-400 mt-6">BMR is calculated using the Mifflin-St Jeor Equation. TDEE is BMR multiplied by an activity factor. 1kg of weight loss is estimated as a 7700 calorie deficit. Meal plans are AI-generated suggestions.</p>
+    </div>
+
+    <script>
+        const form = document.getElementById('bmrForm');
+        const resultDiv = document.getElementById('result');
+        const bmrResultDiv = document.getElementById('bmrResult');
+        const tdeeResultDiv = document.getElementById('tdeeResult');
+        const weightLossResultDiv = document.getElementById('weightLossResult');
+        const errorMessageDiv = document.getElementById('errorMessage');
+
+        const bmrValueSpan = document.getElementById('bmrValue');
+        const tdeeValueSpan = document.getElementById('tdeeValue');
+        const kgValueSpan = document.getElementById('kgValue');
+        const daysValueSpan = document.getElementById('daysValue');
+        const deficitValueSpan = document.getElementById('deficitValue');
+        const targetCaloriesValueSpan = document.getElementById('targetCaloriesValue');
+
+        // Gemini API Elements
+        const geminiSection = document.getElementById('geminiSection');
+        const generatePlanBtn = document.getElementById('generatePlanBtn');
+        const mealPlanResultDiv = document.getElementById('mealPlanResult');
+        const mealPlanContentDiv = document.getElementById('mealPlanContent');
+        const mealPlanLoadingDiv = document.getElementById('mealPlanLoading');
+        const loadingText = document.getElementById('loadingText');
+
+        let calculatedBmr = 0;
+        let calculatedTdee = 0;
+        let calculatedTargetCalories = 0;
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Clear previous results and errors
+            errorMessageDiv.textContent = '';
+            bmrResultDiv.classList.add('hidden');
+            tdeeResultDiv.classList.add('hidden');
+            weightLossResultDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+            geminiSection.classList.add('hidden');
+            mealPlanResultDiv.classList.add('hidden');
+            calculatedBmr = 0;
+            calculatedTdee = 0;
+            calculatedTargetCalories = 0;
+
+            // Get form values
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const height = parseInt(document.getElementById('height').value);
+            const weight = parseInt(document.getElementById('weight').value);
+            const activityMultiplier = parseFloat(document.getElementById('activity').value);
+            const lossDays = parseInt(document.getElementById('lossDays').value);
+            const lossKg = parseInt(document.getElementById('lossKg').value);
+            
+            // --- Validation ---
+            if (!age || !gender || !height || !weight || !activityMultiplier) {
+                showError('Please fill out all required fields.');
+                return;
+            }
+             if (age < 15 || age > 80) {
+                showError('Please enter an age between 15 and 80.');
+                return;
+            }
+            if (height <= 0 || weight <= 0) {
+                showError('Please enter positive values for height and weight.');
+                return;
+            }
+            
+            // --- BMR Calculation ---
+            let bmr;
+            if (gender.value === 'male') {
+                bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+            } else { // female
+                bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+            
+            if (bmr <= 0) {
+                showError('Could not calculate BMR with the provided details.');
+                return;
+            }
+            
+            calculatedBmr = bmr;
+            const tdee = bmr * activityMultiplier;
+            calculatedTdee = tdee;
+
+            // --- Display BMR & TDEE Results ---
+            bmrValueSpan.innerHTML = `${bmr.toFixed(0)} <span class="text-2xl font-semibold text-gray-600">Calories/day</span>`;
+            tdeeValueSpan.innerHTML = `${tdee.toFixed(0)} <span class="text-2xl font-semibold text-gray-600">Calories/day</span>`;
+            bmrResultDiv.classList.remove('hidden');
+            tdeeResultDiv.classList.remove('hidden');
+            resultDiv.classList.remove('hidden');
+
+
+            // --- Weight Loss Calculation (if goal is set) ---
+            if (lossKg && lossKg > 0 && lossDays && lossDays > 0) {
+                const CALORIES_PER_KG = 7700;
+                const totalDeficit = CALORIES_PER_KG * lossKg;
+                const dailyDeficit = totalDeficit / lossDays;
+                const targetCalories = tdee - dailyDeficit;
+                
+                calculatedTargetCalories = targetCalories;
+
+                if (targetCalories < 1200) { 
+                    showError('Warning: The calculated daily intake is very low. Please consult a healthcare professional before starting such a restrictive diet.', false);
+                }
+
+                kgValueSpan.textContent = lossKg;
+                daysValueSpan.textContent = lossDays;
+                deficitValueSpan.textContent = dailyDeficit.toFixed(0);
+                targetCaloriesValueSpan.innerHTML = `${targetCalories.toFixed(0)} <span class="text-2xl font-semibold text-gray-600">Calories/day</span>`;
+                
+                weightLossResultDiv.classList.remove('hidden');
+            }
+            
+            // Show the Gemini section if calculation was successful
+            if (calculatedTdee > 0) {
+                geminiSection.classList.remove('hidden');
+            }
+        });
+        
+        generatePlanBtn.addEventListener('click', generateMealPlan);
+
+        async function generateMealPlan() {
+            generatePlanBtn.disabled = true;
+            mealPlanResultDiv.classList.remove('hidden');
+            mealPlanContentDiv.innerHTML = '';
+            loadingText.textContent = 'Generating your personalized meal plan...';
+            mealPlanLoadingDiv.classList.remove('hidden');
+
+            const preferences = document.getElementById('preferences').value.trim() || 'no specific preferences';
+            
+            let userQuery = `I want a sample one-day meal plan based on the TRME 3-3-3-3 eating plan, which is part of the ageLOC TRME weight management program. My Total Daily Energy Expenditure (TDEE) is ${calculatedTdee.toFixed(0)} calories.`;
+            
+            if (calculatedTargetCalories > 0) {
+                userQuery += ` My target calorie intake for weight loss is ${calculatedTargetCalories.toFixed(0)} calories per day. Please align the meal plan with this target.`;
+            } else {
+                userQuery += ` I want to maintain my current weight, so the meal plan should be around my TDEE of ${calculatedTdee.toFixed(0)} calories.`;
+            }
+            
+            userQuery += ` My dietary preferences are: ${preferences}. Please create a one-day meal plan (Breakfast, Lunch, Dinner, and Snacks) that follows the 3-3-3-3 principle: 3 servings of protein, 3 servings of carbohydrates, 3 servings of healthy fats, and at least 3 servings of fruits/vegetables. Please indicate which food items correspond to each serving type (e.g., "Chicken Breast (Protein)").`;
+
+            const systemPrompt = "You are a nutrition assistant specializing in the ageLOC TRME weight management program. You create meal plans based on the TRME 3-3-3-3 eating plan. You do not give medical advice. The plan is a suggestion, not a prescription. The response should be formatted clearly using markdown.";
+            
+            try {
+                // Step 1: Generate Text Plan
+                const textPlan = await generateTextPlan(userQuery, systemPrompt);
+                if (!textPlan) throw new Error('Failed to generate meal plan text.');
+                
+                // Step 2: Generate Images based on the Text Plan
+                loadingText.textContent = 'Creating meal images...';
+                await generateImagesForPlan(textPlan);
+
+            } catch (error) {
+                console.error('Error generating meal plan:', error);
+                mealPlanContentDiv.innerHTML = '<p class="text-red-500 text-center">Sorry, we couldn\'t generate a meal plan right now. Please try again later.</p>';
+            } finally {
+                mealPlanLoadingDiv.classList.add('hidden');
+                generatePlanBtn.disabled = false;
+            }
+        }
+
+        async function generateTextPlan(userQuery, systemPrompt) {
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`API error (text): ${response.status}`);
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text;
+        }
+
+        async function generateImage(prompt) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+            const payload = { instances: [{ prompt }], parameters: { "sampleCount": 1 } };
+            
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`API error (image): ${response.status}`);
+            const result = await response.json();
+            const base64Data = result.predictions?.[0]?.bytesBase64Encoded;
+            return base64Data ? `data:image/png;base64,${base64Data}` : null;
+        }
+
+        async function generateImagesForPlan(textPlan) {
+            if (!textPlan) {
+                console.error("generateImagesForPlan called with no textPlan.");
+                mealPlanContentDiv.innerHTML = '<p class="text-red-500 text-center">Could not parse the meal plan response.</p>';
+                return;
+            }
+
+            const mealSections = textPlan.split(/\*\*(Breakfast|Lunch|Dinner|Snacks)\*\*/);
+            mealPlanContentDiv.innerHTML = ''; // Clear previous content
+
+            // Find the index of the first meal title to correctly align titles and content
+            const mealTitles = ["Breakfast", "Lunch", "Dinner", "Snacks"];
+            let startIndex = mealSections.findIndex(section => mealTitles.includes(section.trim()));
+
+            // If no meal titles are found, just display the raw text.
+            if (startIndex === -1) {
+                mealPlanContentDiv.innerText = textPlan;
+                return;
+            }
+            
+            // Loop through pairs of meal titles and their content
+            for (let i = startIndex; i < mealSections.length; i += 2) {
+                const mealTitle = mealSections[i]?.trim();
+                const mealContent = mealSections[i + 1];
+
+                // If there's no title or content for a section, skip it
+                if (!mealTitle || !mealContent || mealContent.trim() === '') {
+                    continue;
+                }
+                
+                const mealElement = document.createElement('div');
+                
+                // Find the first main food item for the image prompt
+                const firstItemMatch = mealContent.match(/-\s(.*?)(?:\s\(|\n|\r)/);
+                const imagePromptSubject = firstItemMatch ? firstItemMatch[1] : `a healthy ${mealTitle}`;
+                const fullImagePrompt = `A clean, appetizing photo of ${imagePromptSubject}, well-lit on a simple plate, food photography style, bright and vibrant.`;
+
+                const formattedContent = mealContent
+                    .replace(/-\s/g, '<span class="mr-2">&bull;</span>')
+                    .replace(/###\s*(.*)/g, '<h4 class="font-semibold text-md mt-3 mb-1">$1</h4>')
+                    .replace(/##\s*(.*)/g, '<h3 class="font-bold text-lg mt-4 mb-2">$1</h3>');
+
+                mealElement.innerHTML = `
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">${mealTitle}</h3>
+                    <img id="img-${mealTitle}" class="w-full rounded-lg mb-3 meal-image animate-pulse" src="https://placehold.co/600x400/f3f4f6/cccccc?text=Generating..." alt="Generating image for ${mealTitle}">
+                    <div class="text-sm text-gray-700 whitespace-pre-wrap">${formattedContent}</div>
+                `;
+                mealPlanContentDiv.appendChild(mealElement);
+
+                if (mealTitle.toLowerCase() !== 'snacks') { // Don't generate image for snacks to save time/resources
+                     generateImage(fullImagePrompt).then(imageUrl => {
+                        const imgElement = document.getElementById(`img-${mealTitle}`);
+                        if (imgElement && imageUrl) {
+                           imgElement.src = imageUrl;
+                           imgElement.classList.remove('animate-pulse');
+                        } else if(imgElement) {
+                           imgElement.src = 'https://placehold.co/600x400/f3f4f6/cccccc?text=Image+Failed';
+                        }
+                    });
+                } else {
+                     const imgElement = document.getElementById(`img-${mealTitle}`);
+                     if(imgElement) imgElement.style.display = 'none';
+                }
+            }
+        }
+
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429) return response;
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                }
+                const backoff = delay * Math.pow(2, i) + Math.random() * 1000;
+                await new Promise(res => setTimeout(res, backoff));
+            }
+            throw new Error('API request failed after multiple retries.');
+        }
+
+        function showError(message, hideResults = true) {
+            errorMessageDiv.textContent = message;
+            resultDiv.classList.remove('hidden');
+            if (hideResults) {
+                bmrResultDiv.classList.add('hidden');
+                tdeeResultDiv.classList.add('hidden');
+                weightLossResultDiv.classList.add('hidden');
+            }
+            geminiSection.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
+
